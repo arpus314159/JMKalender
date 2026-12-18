@@ -1,6 +1,6 @@
 pub mod core;
 
-use jni::objects::{JClass, JString};
+use jni::objects::{JClass, JObject, JString};
 use jni::sys::{jboolean, jint, jobjectArray};
 use jni::JNIEnv;
 
@@ -36,16 +36,17 @@ pub extern "system" fn Java_ws_xsoh_etar_RustCore_expandRrule(
     rrule: JString,
     max_occurrences: jint,
 ) -> jobjectArray {
-    let empty = || {
-        env.new_object_array(0, "java/lang/String", jni::objects::JObject::null())
-            .unwrap_or_else(|_| jni::objects::JObject::null().into())
+    let empty = |env: &mut JNIEnv| -> jobjectArray {
+        env.new_object_array(0, "java/lang/String", JObject::null())
+            .map(|arr| arr.into_raw())
+            .unwrap_or_else(|_| std::ptr::null_mut())
     };
 
     let Ok(dt_str) = env.get_string(&dtstart) else {
-        return empty();
+        return empty(&mut env);
     };
     let Ok(rr_str) = env.get_string(&rrule) else {
-        return empty();
+        return empty(&mut env);
     };
     let limit = max_occurrences.max(0) as usize;
     let dates = core::expand_rrule_dates(&dt_str.to_string_lossy(), &rr_str.to_string_lossy(), limit);
@@ -53,9 +54,9 @@ pub extern "system" fn Java_ws_xsoh_etar_RustCore_expandRrule(
     let Ok(arr) = env.new_object_array(
         dates.len() as i32,
         "java/lang/String",
-        jni::objects::JObject::null(),
+        JObject::null(),
     ) else {
-        return empty();
+        return empty(&mut env);
     };
 
     for (i, d) in dates.iter().enumerate() {
@@ -63,5 +64,5 @@ pub extern "system" fn Java_ws_xsoh_etar_RustCore_expandRrule(
             let _ = env.set_object_array_element(&arr, i as i32, jstr);
         }
     }
-    arr.into()
+    arr.into_raw()
 }
