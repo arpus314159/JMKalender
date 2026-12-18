@@ -39,11 +39,11 @@ android {
 		debug {
 			isMinifyEnabled = false
 
-			applicationIdSuffix = ".debug"
+			applicationIdSuffix = ".jmkalender"
 			resValue(
 				"string",
 				"search_authority",
-				defaultConfig.applicationId + ".debug.CalendarRecentSuggestionsProvider"
+				defaultConfig.applicationId + ".jmkalender.CalendarRecentSuggestionsProvider"
 			)
 		}
 	}
