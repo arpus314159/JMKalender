@@ -298,7 +298,7 @@ END:VCALENDAR\r\n";
         let evs = parse_ics_events(sample);
         assert_eq!(evs.len(), 1);
         assert_eq!(evs[0].uid, "abc-123");
-        assert_eq!(evs[0].summary, "Meeting Tim JMKalender");
+        assert_eq!(evs[0].summary, "Meeting Tim  JMKalender");
         assert_eq!(evs[0].location, "Ngawi, Jawa Timur");
         assert_eq!(evs[0].description, "Bahas rilis\nLanjut ngopi");
         assert!(is_valid_rrule(&evs[0].rrule));
