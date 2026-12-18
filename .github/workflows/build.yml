@@ -1,0 +1,25 @@
+name: Build JMKalender APK
+
+on:
+  push:
+    branches: [ "jmkalender-rust", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - name: Run Rust unit tests
+        run: cargo test --lib --manifest-path rust_core/Cargo.toml
+      - name: Build debug APK
+        run: ./gradlew --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JMKalender-debug-apk
+          path: app/build/outputs/apk/debug/*.apk

@@ -1,7 +1,7 @@
 pub mod core;
 
 use jni::objects::{JClass, JString};
-use jni::sys::jboolean;
+use jni::sys::{jboolean, jint, jobjectArray};
 use jni::JNIEnv;
 
 #[no_mangle]
@@ -21,9 +21,47 @@ pub extern "system" fn Java_ws_xsoh_etar_RustCore_countIcsEvents(
     mut env: JNIEnv,
     _class: JClass,
     ics_text: JString,
-) -> jni::sys::jint {
+) -> jint {
     let Ok(s) = env.get_string(&ics_text) else {
         return 0;
     };
-    core::parse_ics_events(&s.to_string_lossy()).len() as jni::sys::jint
+    core::parse_ics_events(&s.to_string_lossy()).len() as jint
+}
+
+#[no_mangle]
+pub extern "system" fn Java_ws_xsoh_etar_RustCore_expandRrule(
+    mut env: JNIEnv,
+    _class: JClass,
+    dtstart: JString,
+    rrule: JString,
+    max_occurrences: jint,
+) -> jobjectArray {
+    let empty = || {
+        env.new_object_array(0, "java/lang/String", jni::objects::JObject::null())
+            .unwrap_or_else(|_| jni::objects::JObject::null().into())
+    };
+
+    let Ok(dt_str) = env.get_string(&dtstart) else {
+        return empty();
+    };
+    let Ok(rr_str) = env.get_string(&rrule) else {
+        return empty();
+    };
+    let limit = max_occurrences.max(0) as usize;
+    let dates = core::expand_rrule_dates(&dt_str.to_string_lossy(), &rr_str.to_string_lossy(), limit);
+
+    let Ok(arr) = env.new_object_array(
+        dates.len() as i32,
+        "java/lang/String",
+        jni::objects::JObject::null(),
+    ) else {
+        return empty();
+    };
+
+    for (i, d) in dates.iter().enumerate() {
+        if let Ok(jstr) = env.new_string(d) {
+            let _ = env.set_object_array_element(&arr, i as i32, jstr);
+        }
+    }
+    arr.into()
 }

@@ -25,9 +25,25 @@ object RustCore {
     @JvmStatic
     external fun countIcsEvents(icsText: String): Int
 
+    @JvmStatic
+    external fun expandRrule(dtstart: String, rrule: String, maxOccurrences: Int): Array<String>
+
+    fun ensureLoaded(): Boolean = isLoaded
+
     fun safeIsValidRrule(rrule: String): Boolean =
         if (isLoaded) try { isValidRrule(rrule) } catch (_: Throwable) { false } else false
 
     fun safeCountIcsEvents(icsText: String): Int =
         if (isLoaded) try { countIcsEvents(icsText) } catch (_: Throwable) { 0 } else 0
+
+    fun safeExpandRrule(dtstart: String, rrule: String, maxOccurrences: Int = 32): Array<String> =
+        if (isLoaded) {
+            try {
+                expandRrule(dtstart, rrule, maxOccurrences)
+            } catch (_: Throwable) {
+                emptyArray()
+            }
+        } else {
+            emptyArray()
+        }
 }
