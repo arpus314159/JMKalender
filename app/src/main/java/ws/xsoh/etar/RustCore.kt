@@ -28,6 +28,7 @@ object RustCore {
     @JvmStatic
     external fun expandRrule(dtstart: String, rrule: String, maxOccurrences: Int): Array<String>
 
+    @JvmStatic
     fun ensureLoaded(): Boolean = isLoaded
 
     fun safeIsValidRrule(rrule: String): Boolean =
